@@ -59,6 +59,16 @@ CREATE TABLE IF NOT EXISTS reviews (
     FOREIGN KEY (doctor_id) REFERENCES doctors(id) ON DELETE CASCADE
 );
 
+CREATE TABLE IF NOT EXISTS users (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(160) NOT NULL UNIQUE,
+    phone VARCHAR(20) DEFAULT '',
+    password_hash VARCHAR(255) NOT NULL,
+    role ENUM('patient', 'doctor', 'admin') NOT NULL DEFAULT 'patient',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
 -- Seed Hospitals (Chennai)
 INSERT INTO hospitals (name, area, distance_km, services, phone, hours) VALUES
 ('Apollo Main Hospital', 'Greams Road, Chennai', 2.4, '24/7 Emergency', '+91 44 2829 3333', '24/7 Open'),

@@ -1,0 +1,13 @@
+[build]
+  command = "python3 build_netlify.py"
+  publish = "netlify_dist"
+
+[[redirects]]
+  from = "/login"
+  to = "/login.html"
+  status = 200
+
+[[redirects]]
+  from = "/dashboard"
+  to = "/dashboard.html"
+  status = 200

@@ -49,7 +49,21 @@ ApolloCare_Smart_Hospital_System_v2/
    python app.py
    ```
 
-## Deploy on Vercel (with GitHub)
+## Login Page & Demo Accounts
+Opening `/` loads the **ApolloCare+ Login & Patient Registration** page with role selection (`Patient`, `Doctor`, `Admin`), password visibility toggle, new patient signup, and guest access.
+
+| Role | Email | Password |
+|------|-------|----------|
+| Patient | `patient@apollocare.in` | `patient123` |
+| Doctor | `doctor@apollocare.in` | `doctor123` |
+| Admin | `admin@apollocare.in` | `admin123` |
+
+## Deploy on Netlify (Static + Client-Side Adapter)
+Netlify builds `netlify_dist/` automatically using `python3 build_netlify.py` (configured in `netlify.toml`), bundling the exact same UI with a `localStorage`-backed API & auth adapter (`static/js/static_adapter.js`).
+
+- One-click import: https://app.netlify.com/start/deploy?repository=https://github.com/sumethakandhan-ux/apollocare-smart-hospital
+
+## Deploy on Vercel (Full Flask + SQLite/MySQL)
 Vercel detects Flask automatically from `requirements.txt` and `app.py` (no custom build command required).
 
 1. Push this repository to GitHub.

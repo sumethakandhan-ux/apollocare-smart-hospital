@@ -13,7 +13,12 @@ const state = {
     doctorQueueFilter: "",
     recordSearch: "",
     reviewRating: 5,
+    currentUser: null,
 };
+
+function getLoginUrl() {
+    return window.__APOLLO_STATIC__ ? "./login.html" : "/login";
+}
 
 function escapeHtml(str) {
     return String(str ?? "")
@@ -79,6 +84,7 @@ function showToast(message, type = "success") {
 
 async function apiFetch(url, options = {}) {
     const res = await fetch(url, {
+        credentials: "same-origin",
         headers: { "Content-Type": "application/json", ...(options.headers || {}) },
         ...options,
     });
@@ -94,7 +100,53 @@ async function apiFetch(url, options = {}) {
     return payload;
 }
 
-/* ==================== Data Loading ==================== */
+/* ==================== Auth & Data Loading ==================== */
+async function loadAuthSession() {
+    const slot = document.getElementById("authSlot");
+    try {
+        const data = await apiFetch("/api/auth/me");
+        state.currentUser = data.authenticated ? data.user : null;
+    } catch {
+        state.currentUser = null;
+    }
+
+    if (!slot) return;
+    if (state.currentUser) {
+        slot.innerHTML = `
+            <span class="user-chip">
+                <i class="bi bi-person-circle text-primary"></i>
+                <span class="d-none d-sm-inline">${escapeHtml(state.currentUser.name)}</span>
+                <span class="role-tag">${escapeHtml(state.currentUser.role)}</span>
+            </span>
+            <button type="button" class="btn btn-sm btn-outline-secondary fw-semibold" id="logoutBtn" title="Sign out">
+                <i class="bi bi-box-arrow-right"></i><span class="d-none d-md-inline ms-1">Sign Out</span>
+            </button>
+        `;
+        document.getElementById("logoutBtn").addEventListener("click", async () => {
+            try {
+                await apiFetch("/api/auth/logout", { method: "POST" });
+            } catch {
+                // proceed to login anyway
+            }
+            window.location.href = getLoginUrl();
+        });
+
+        // Pre-fill patient fields for signed-in users
+        const patName = document.getElementById("patientName");
+        const patPhone = document.getElementById("patientPhone");
+        const revPatient = document.getElementById("revPatient");
+        if (patName && !patName.value) patName.value = state.currentUser.name;
+        if (patPhone && !patPhone.value && state.currentUser.phone) patPhone.value = state.currentUser.phone;
+        if (revPatient && !revPatient.value) revPatient.value = state.currentUser.name;
+    } else {
+        slot.innerHTML = `
+            <a href="${getLoginUrl()}" class="btn btn-sm btn-outline-primary fw-semibold" id="navSignInBtn">
+                <i class="bi bi-box-arrow-in-right me-1"></i>Sign In
+            </a>
+        `;
+    }
+}
+
 async function loadHealth() {
     try {
         const data = await apiFetch("/api/health");
@@ -757,6 +809,13 @@ document.addEventListener("DOMContentLoaded", async () => {
     document.getElementById("addDoctorForm").addEventListener("submit", submitNewDoctor);
 
     try {
+        await loadAuthSession();
+        const params = new URLSearchParams(window.location.search);
+        const targetPortal = params.get("portal") || state.currentUser?.role || "patient";
+        const tabBtn = document.getElementById(`tab-${targetPortal}`);
+        if (tabBtn) {
+            bootstrap.Tab.getOrCreateInstance(tabBtn).show();
+        }
         await loadHealth();
         await loadHospitals();
         await refreshAll();

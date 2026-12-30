@@ -1,8 +1,9 @@
 from datetime import date, datetime
 import os
 import sqlite3
-from flask import Flask, jsonify, render_template, request
+from flask import Flask, jsonify, redirect, render_template, request, session, url_for
 from flask_cors import CORS
+from werkzeug.security import check_password_hash, generate_password_hash
 
 try:
     import mysql.connector
@@ -10,7 +11,12 @@ except ImportError:
     mysql = None
 
 app = Flask(__name__)
-CORS(app)
+app.secret_key = os.environ.get("SECRET_KEY", "apollocare-smart-hospital-dev-key-2026")
+app.config.update(
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE="Lax",
+)
+CORS(app, supports_credentials=True)
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_SQLITE_PATH = (
@@ -186,6 +192,16 @@ def init_sqlite_db():
             created_at TEXT DEFAULT CURRENT_TIMESTAMP,
             FOREIGN KEY (doctor_id) REFERENCES doctors(id) ON DELETE CASCADE
         );
+
+        CREATE TABLE IF NOT EXISTS users (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            email TEXT NOT NULL UNIQUE,
+            phone TEXT DEFAULT '',
+            password_hash TEXT NOT NULL,
+            role TEXT NOT NULL DEFAULT 'patient' CHECK (role IN ('patient', 'doctor', 'admin')),
+            created_at TEXT DEFAULT CURRENT_TIMESTAMP
+        );
         """
     )
 
@@ -265,6 +281,17 @@ def init_sqlite_db():
             ],
         )
 
+    cur.execute("SELECT COUNT(*) FROM users")
+    if cur.fetchone()[0] == 0:
+        cur.executemany(
+            "INSERT INTO users (name, email, phone, password_hash, role) VALUES (?, ?, ?, ?, ?)",
+            [
+                ("Ramesh Kumar", "patient@apollocare.in", "9840112233", generate_password_hash("patient123"), "patient"),
+                ("Dr. Arvind Swaminathan", "doctor@apollocare.in", "9840223344", generate_password_hash("doctor123"), "doctor"),
+                ("Apollo Admin", "admin@apollocare.in", "04428293333", generate_password_hash("admin123"), "admin"),
+            ],
+        )
+
     conn.commit()
     conn.close()
 
@@ -289,9 +316,103 @@ def handle_server_error(_):
     return jsonify({"error": "Internal server error"}), 500
 
 
+def _public_user(user_row):
+    return {
+        "id": user_row["id"],
+        "name": user_row["name"],
+        "email": user_row["email"],
+        "phone": user_row.get("phone") or "",
+        "role": user_row["role"],
+    }
+
+
 @app.route("/")
 def index():
+    if session.get("user"):
+        return redirect(url_for("dashboard"))
+    return render_template("login.html")
+
+
+@app.route("/login")
+def login_page():
+    return render_template("login.html")
+
+
+@app.route("/dashboard")
+def dashboard():
     return render_template("index.html")
+
+
+@app.route("/api/auth/me", methods=["GET"])
+def auth_me():
+    user = session.get("user")
+    return jsonify({"authenticated": bool(user), "user": user})
+
+
+@app.route("/api/auth/register", methods=["POST"])
+def auth_register():
+    data = request.get_json(silent=True) or {}
+    name = (data.get("name") or "").strip()
+    email = (data.get("email") or "").strip().lower()
+    phone = (data.get("phone") or "").strip()
+    password = data.get("password") or ""
+
+    if not name or not email or len(password) < 6:
+        return jsonify({"error": "Full name, valid email, and password (6+ characters) are required"}), 400
+    if "@" not in email or "." not in email.split("@")[-1]:
+        return jsonify({"error": "Please enter a valid email address"}), 400
+
+    password_hash = generate_password_hash(password)
+    with get_db() as db:
+        db.execute("SELECT id FROM users WHERE LOWER(email) = %s", (email,))
+        if db.fetchone():
+            return jsonify({"error": "An account with this email already exists"}), 409
+
+        db.execute(
+            "INSERT INTO users (name, email, phone, password_hash, role) VALUES (%s, %s, %s, %s, 'patient')",
+            (name, email, phone, password_hash),
+        )
+        db.commit()
+        user_id = db.lastrowid
+
+    user_obj = {"id": user_id, "name": name, "email": email, "phone": phone, "role": "patient"}
+    session["user"] = user_obj
+    return jsonify({"message": "Account created successfully", "user": user_obj}), 201
+
+
+@app.route("/api/auth/login", methods=["POST"])
+def auth_login():
+    data = request.get_json(silent=True) or {}
+    email = (data.get("email") or "").strip().lower()
+    password = data.get("password") or ""
+    requested_role = (data.get("role") or "").strip().lower()
+
+    if not email or not password:
+        return jsonify({"error": "Email and password are required"}), 400
+
+    with get_db() as db:
+        db.execute("SELECT * FROM users WHERE LOWER(email) = %s", (email,))
+        user = db.fetchone()
+
+    if not user or not check_password_hash(user["password_hash"], password):
+        return jsonify({"error": "Invalid email or password"}), 401
+
+    if requested_role in ("patient", "doctor", "admin") and user["role"] != requested_role:
+        return jsonify(
+            {
+                "error": f"This account is registered as '{user['role'].title()}'. Please switch to the {user['role'].title()} tab."
+            }
+        ), 403
+
+    user_obj = _public_user(user)
+    session["user"] = user_obj
+    return jsonify({"message": f"Welcome back, {user_obj['name']}", "user": user_obj})
+
+
+@app.route("/api/auth/logout", methods=["POST"])
+def auth_logout():
+    session.pop("user", None)
+    return jsonify({"message": "Signed out successfully"})
 
 
 @app.route("/api/health", methods=["GET"])

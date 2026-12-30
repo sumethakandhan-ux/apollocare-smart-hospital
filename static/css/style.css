@@ -406,6 +406,185 @@ body {
     background-color: var(--apollo-navy) !important;
 }
 
+/* User Session Chip in Navbar */
+.user-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    background: var(--apollo-blue-soft);
+    border: 1px solid #bfdbfe;
+    color: var(--apollo-navy);
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+.role-tag {
+    font-size: 0.66rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 0.1rem 0.42rem;
+    border-radius: 999px;
+    background: var(--apollo-blue);
+    color: #fff;
+}
+
+/* Auth / Login Page */
+.auth-body {
+    background: var(--surface-bg);
+    min-height: 100vh;
+}
+
+.auth-shell {
+    min-height: 100vh;
+    display: flex;
+}
+
+.auth-hero {
+    width: 46%;
+    min-width: 420px;
+    background: linear-gradient(155deg, #0b2545 0%, #005eb8 65%, #0d7377 100%);
+    color: #fff;
+    padding: 3rem 3.25rem;
+}
+
+.auth-brand-mark {
+    background: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+}
+
+.auth-hero-title {
+    font-size: clamp(1.9rem, 2.7vw, 2.6rem);
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+}
+
+.text-white-75 {
+    color: rgba(255, 255, 255, 0.82);
+}
+
+.auth-feature-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.05rem;
+    flex-shrink: 0;
+}
+
+.auth-main {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1.25rem;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 440px;
+    background: var(--card-bg);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: 2rem;
+    box-shadow: var(--shadow-md);
+}
+
+.auth-mode-switch {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: #eef2f6;
+    padding: 0.25rem;
+    border-radius: 0.65rem;
+    gap: 0.25rem;
+}
+
+.auth-mode-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 0.88rem;
+    font-weight: 700;
+    padding: 0.5rem;
+    border-radius: 0.5rem;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.auth-mode-btn.active {
+    background: #fff;
+    color: var(--apollo-blue);
+    box-shadow: var(--shadow-sm);
+}
+
+.role-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+}
+
+.role-pill {
+    border: 1px solid var(--border-subtle);
+    background: #f8fafc;
+    color: var(--text-secondary);
+    border-radius: var(--radius-sm);
+    padding: 0.55rem 0.4rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.2rem;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.role-pill i {
+    font-size: 1.05rem;
+}
+
+.role-pill:hover {
+    border-color: #93c5fd;
+    color: var(--apollo-blue);
+}
+
+.role-pill.active {
+    background: var(--apollo-blue-soft);
+    border-color: var(--apollo-blue);
+    color: var(--apollo-blue);
+}
+
+.demo-box {
+    background: #f8fafc;
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius-sm);
+    padding: 0.75rem 0.85rem;
+}
+
+.demo-chip {
+    border: 1px solid #bfdbfe;
+    background: #fff;
+    color: var(--apollo-blue);
+    font-size: 0.76rem;
+    font-weight: 600;
+    padding: 0.28rem 0.65rem;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.demo-chip:hover {
+    background: var(--apollo-blue);
+    border-color: var(--apollo-blue);
+    color: #fff;
+}
+
 /* Responsive tweaks */
 @media (max-width: 767.98px) {
     .hero-banner {
@@ -418,5 +597,8 @@ body {
     .portal-tab {
         padding: 0.4rem 0.65rem;
         font-size: 0.8rem;
+    }
+    .auth-card {
+        padding: 1.4rem;
     }
 }

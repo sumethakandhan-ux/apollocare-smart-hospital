@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Sign in to ApolloCare+ Smart Hospital Booking System — Patient, Doctor & Admin portals.">
+    <title>Sign In — ApolloCare+ Smart Hospital System</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23005eb8'/%3E%3Cpath d='M14 7h4v7h7v4h-7v7h-4v-7H7v-4h7V7z' fill='%23fff'/%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="auth-body">
+    <div class="auth-shell">
+        <!-- Left Brand Panel -->
+        <aside class="auth-hero d-none d-lg-flex flex-column justify-content-between">
+            <div>
+                <a href="/login" class="d-inline-flex align-items-center gap-2 text-decoration-none text-white mb-5">
+                    <span class="brand-mark auth-brand-mark"><i class="bi bi-hospital-fill"></i></span>
+                    <span>
+                        <span class="d-block fw-bold fs-4 lh-1">ApolloCare+</span>
+                        <span class="d-block small text-white-50 text-uppercase" style="letter-spacing: 0.06em; font-size: 0.68rem;">Smart Hospital System</span>
+                    </span>
+                </a>
+
+                <h1 class="auth-hero-title mb-3">Connected care, live queues &amp; digital records.</h1>
+                <p class="text-white-75 mb-4" style="max-width: 420px; font-size: 0.96rem;">
+                    One unified portal for patients, specialists, and hospital administrators across Apollo Chennai branches.
+                </p>
+
+                <ul class="list-unstyled d-flex flex-column gap-3 mb-0 auth-features">
+                    <li class="d-flex align-items-start gap-3">
+                        <span class="auth-feature-icon"><i class="bi bi-ticket-perforated"></i></span>
+                        <div>
+                            <div class="fw-semibold">Instant Digital Tokens</div>
+                            <div class="small text-white-50">Book specialists &amp; track live wait time from anywhere.</div>
+                        </div>
+                    </li>
+                    <li class="d-flex align-items-start gap-3">
+                        <span class="auth-feature-icon"><i class="bi bi-clipboard2-pulse"></i></span>
+                        <div>
+                            <div class="fw-semibold">Doctor Queue &amp; EHR</div>
+                            <div class="small text-white-50">Call next patient, toggle availability, and issue digital Rx.</div>
+                        </div>
+                    </li>
+                    <li class="d-flex align-items-start gap-3">
+                        <span class="auth-feature-icon"><i class="bi bi-shield-lock"></i></span>
+                        <div>
+                            <div class="fw-semibold">Role-Based Access</div>
+                            <div class="small text-white-50">Dedicated workspaces for Patients, Doctors, and Admins.</div>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="pt-4 border-top border-white border-opacity-15 d-flex justify-content-between small text-white-50">
+                <span>Greams Road &middot; Teynampet &middot; Alwarpet &middot; Adyar</span>
+                <span>24/7 Care</span>
+            </div>
+        </aside>
+
+        <!-- Right Auth Card Panel -->
+        <main class="auth-main">
+            <div class="auth-card">
+                <!-- Mobile brand header -->
+                <div class="d-flex d-lg-none align-items-center justify-content-center gap-2 mb-4">
+                    <span class="brand-mark"><i class="bi bi-hospital-fill"></i></span>
+                    <div>
+                        <div class="brand-text">ApolloCare+</div>
+                        <div class="brand-sub">Smart Hospital System</div>
+                    </div>
+                </div>
+
+                <!-- Auth Mode Switch -->
+                <div class="auth-mode-switch mb-4" role="tablist">
+                    <button type="button" class="auth-mode-btn active" id="modeSignInBtn" role="tab" aria-selected="true">Sign In</button>
+                    <button type="button" class="auth-mode-btn" id="modeRegisterBtn" role="tab" aria-selected="false">Create Account</button>
+                </div>
+
+                <div id="authAlert" class="alert alert-danger py-2 px-3 small d-none" role="alert"></div>
+
+                <!-- SIGN IN FORM -->
+                <form id="loginForm" novalidate>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold text-muted mb-2">Select Portal Role</label>
+                        <div class="role-grid" id="roleSelector">
+                            <button type="button" class="role-pill active" data-role="patient">
+                                <i class="bi bi-person-heart"></i><span>Patient</span>
+                            </button>
+                            <button type="button" class="role-pill" data-role="doctor">
+                                <i class="bi bi-clipboard2-pulse"></i><span>Doctor</span>
+                            </button>
+                            <button type="button" class="role-pill" data-role="admin">
+                                <i class="bi bi-shield-check"></i><span>Admin</span>
+                            </button>
+                        </div>
+                        <input type="hidden" id="loginRole" value="patient">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold" for="loginEmail">Email Address</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-white text-muted"><i class="bi bi-envelope"></i></span>
+                            <input type="email" id="loginEmail" class="form-control" placeholder="you@apollocare.in" autocomplete="email" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold" for="loginPassword">Password</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-white text-muted"><i class="bi bi-lock"></i></span>
+                            <input type="password" id="loginPassword" class="form-control" placeholder="Enter your password" autocomplete="current-password" required>
+                            <button class="btn btn-outline-secondary toggle-pw-btn" type="button" data-target="loginPassword" aria-label="Toggle password visibility">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 py-2 mb-3" id="loginSubmitBtn">
+                        <i class="bi bi-box-arrow-in-right me-1"></i>Sign In to Portal
+                    </button>
+
+                    <!-- Demo Credentials Quick Fill -->
+                    <div class="demo-box">
+                        <div class="small fw-semibold text-muted mb-2 d-flex justify-content-between align-items-center">
+                            <span><i class="bi bi-lightning-charge text-warning me-1"></i>Quick Demo Access</span>
+                            <span style="font-size: 0.7rem;" class="text-muted">Click to fill</span>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="button" class="demo-chip" data-role="patient" data-email="patient@apollocare.in" data-pw="patient123">
+                                Patient Demo
+                            </button>
+                            <button type="button" class="demo-chip" data-role="doctor" data-email="doctor@apollocare.in" data-pw="doctor123">
+                                Doctor Demo
+                            </button>
+                            <button type="button" class="demo-chip" data-role="admin" data-email="admin@apollocare.in" data-pw="admin123">
+                                Admin Demo
+                            </button>
+                        </div>
+                    </div>
+                </form>
+
+                <!-- REGISTER FORM -->
+                <form id="registerForm" class="d-none" novalidate>
+                    <p class="small text-muted mb-3">Register a new Patient account to book appointments, track tokens, and view EHR records.</p>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold" for="regName">Full Name</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-white text-muted"><i class="bi bi-person"></i></span>
+                            <input type="text" id="regName" class="form-control" placeholder="e.g. Karthik Sundar" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold" for="regEmail">Email Address</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-white text-muted"><i class="bi bi-envelope"></i></span>
+                            <input type="email" id="regEmail" class="form-control" placeholder="you@example.com" autocomplete="email" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold" for="regPhone">Mobile Number</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-white text-muted"><i class="bi bi-telephone"></i></span>
+                            <input type="tel" id="regPhone" class="form-control" placeholder="e.g. 9840123456">
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold" for="regPassword">Password</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-white text-muted"><i class="bi bi-lock"></i></span>
+                            <input type="password" id="regPassword" class="form-control" placeholder="Minimum 6 characters" minlength="6" autocomplete="new-password" required>
+                            <button class="btn btn-outline-secondary toggle-pw-btn" type="button" data-target="regPassword" aria-label="Toggle password visibility">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 py-2" id="registerSubmitBtn">
+                        <i class="bi bi-person-plus me-1"></i>Create Patient Account
+                    </button>
+                </form>
+
+                <div class="text-center mt-4 pt-3 border-top">
+                    <a href="/dashboard?guest=1" class="small text-decoration-none fw-semibold text-secondary" id="guestLink">
+                        Continue as Guest (Patient Portal) <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/login.js') }}"></script>
+</body>
+</html>
